@@ -26,6 +26,8 @@ use OrgBox\SiteOps\Tools\IblockToolset;
 use OrgBox\SiteOps\Tools\FileToolset;
 use OrgBox\SiteOps\Tools\DeliveryToolset;
 use OrgBox\SiteOps\Delivery\BitrixDeliveryGateway;
+use OrgBox\SiteOps\Tools\SkuConversionToolset;
+use OrgBox\SiteOps\Catalog\BitrixSkuConversionGateway;
 use OrgBox\SiteOps\Update\CurlHttpClient;
 use OrgBox\SiteOps\Update\HttpClient;
 use OrgBox\SiteOps\Update\ModuleInfo;
@@ -173,6 +175,7 @@ final class Bootstrap
         (new IblockToolset(new BitrixIblockGateway(), $settings, new BitrixAuditLogger(), new ImageLoader(new CurlImageDownloader())))->registerAll($registry);
         (new FileToolset((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), new BitrixAuditLogger()))->registerAll($registry);
         (new DeliveryToolset(new BitrixDeliveryGateway(), $settings, new BitrixAuditLogger()))->registerAll($registry);
+        (new SkuConversionToolset(new BitrixSkuConversionGateway(new BitrixIblockGateway()), $settings, new BitrixAuditLogger()))->registerAll($registry);
 
         return $registry;
     }
