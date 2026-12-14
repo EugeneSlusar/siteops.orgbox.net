@@ -28,6 +28,8 @@ use OrgBox\SiteOps\Tools\DeliveryToolset;
 use OrgBox\SiteOps\Delivery\BitrixDeliveryGateway;
 use OrgBox\SiteOps\Tools\SkuConversionToolset;
 use OrgBox\SiteOps\Catalog\BitrixSkuConversionGateway;
+use OrgBox\SiteOps\Tools\AsproSettingsToolset;
+use OrgBox\SiteOps\Aspro\BitrixAsproSettingsGateway;
 use OrgBox\SiteOps\Update\CurlHttpClient;
 use OrgBox\SiteOps\Update\HttpClient;
 use OrgBox\SiteOps\Update\ModuleInfo;
@@ -176,6 +178,7 @@ final class Bootstrap
         (new FileToolset((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), new BitrixAuditLogger()))->registerAll($registry);
         (new DeliveryToolset(new BitrixDeliveryGateway(), $settings, new BitrixAuditLogger()))->registerAll($registry);
         (new SkuConversionToolset(new BitrixSkuConversionGateway(new BitrixIblockGateway()), $settings, new BitrixAuditLogger()))->registerAll($registry);
+        (new AsproSettingsToolset(new BitrixAsproSettingsGateway((string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), $settings, new BitrixAuditLogger()))->registerAll($registry);
 
         return $registry;
     }

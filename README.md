@@ -31,10 +31,25 @@
 | `delivery_service_update` | запись | изменить разрешённую службу доставки: название, активность, описание, цену и срок (`dry_run`, проверка после записи) |
 | `delivery_restriction_list/create/update/delete` | чтение/запись | ограничения службы по сайту, сумме корзины и местоположению (`dry_run`, allow-list, проверка после записи) |
 | `product_convert_to_offers` | запись | безопасно преобразовать простой товар в SKU: явные цена/остаток каждого предложения, распределение существующих фото, транзакция, `dry_run` и полная верификация |
+| `aspro_settings_list` | чтение | безопасный allow-list настроек Aspro Max только сайта `s2`: контакты, адрес и Telegram/WhatsApp без секретов |
+| `aspro_settings_update` | запись | изменить разрешённые контактные настройки Aspro Max с `dry_run`, откатом, очисткой кеша и повторной проверкой |
 
 **Удалять ничего нельзя**: ни один инструмент не удаляет данные, скрыть запись можно только через `active=false`.
 
 > Для служб доставки запись разрешена только в ID из поля «ID служб доставки» в настройках SiteOps. Ограничения `price`, `site` и `location` применяются штатным модулем `sale` при расчёте заказа. Исключение товаров по свойству/составу корзины требует отдельного обработчика Bitrix и не поддерживается штатными ограничениями этого MCP.
+
+### Настройки Aspro Max
+
+`aspro_settings_list/update` работают только с `site_id=s2` и не принимают произвольные имена опций или файлов. Контактные ключи соответствуют штатным include-файлам Aspro Max:
+
+- `CONTACTS_PHONE` → `include/contacts-site-phone.php`;
+- `CONTACTS_PHONE_ONE` → `include/contacts-site-phone-one.php`;
+- `CONTACTS_EMAIL` → `include/contacts-site-email.php`;
+- `FOOTER_EMAIL` → `include/footer/site-email.php`;
+- `CONTACTS_ADDRESS` → `include/contacts-site-address.php`;
+- `FOOTER_ADDRESS` → `include/top_page/site-address.php`.
+
+`SOCIAL_TELEGRAM` и `SOCIAL_WHATS` — site-scoped options модуля `aspro.max` в `b_option`. Для `SOCIAL_WHATS` хранится номер цифрами (`79266017721`), поскольку шаблон Aspro сам строит ссылку `https://wa.me/...`. Запись ограничена этим allow-list, HTML и секретные параметры отклоняются.
 
 ## Безопасность по умолчанию
 
