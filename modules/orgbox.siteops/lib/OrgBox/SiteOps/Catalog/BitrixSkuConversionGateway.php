@@ -66,9 +66,7 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
             if ($link === null) {
                 throw new RuntimeException('Не найдено свойство CML2_LINK.');
             }
-            if (!\CCatalogSKU::SetProductOffersIBlock($parentIblockId, $offersIblockId, (int) $link['id'])) {
-                throw new RuntimeException('Не удалось настроить связь инфоблоков товара и SKU.');
-            }
+            $this->ensureCatalogLink($connection, $parentIblockId, $offersIblockId, (int) $link['id']);
             $parent = $plan['snapshot']['parent']['element'];
             $parentProduct = $plan['snapshot']['parent']['product'];
             $created = [];
@@ -188,6 +186,22 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
             if ($type['base'] && !\CPrice::SetBasePrice($id, $price, $currency !== '' ? $currency : 'RUB')) {
                 throw new RuntimeException('Не удалось записать базовую цену SKU: ' . $this->catalogError());
             }
+        }
+    }
+
+    private function ensureCatalogLink(\Bitrix\Main\DB\Connection $connection, int $parentIblockId, int $offersIblockId, int $linkPropertyId): void
+    {
+        $parentRow = $connection->query('SELECT 1 FROM b_catalog_iblock WHERE IBLOCK_ID = ' . $parentIblockId)->fetch();
+        if ($parentRow) {
+            $connection->queryExecute('UPDATE b_catalog_iblock SET OFFERS_IBLOCK_ID = ' . $offersIblockId . ' WHERE IBLOCK_ID = ' . $parentIblockId);
+        } else {
+            $connection->queryExecute('INSERT INTO b_catalog_iblock (IBLOCK_ID, OFFERS_IBLOCK_ID) VALUES (' . $parentIblockId . ', ' . $offersIblockId . ')');
+        }
+        $offerRow = $connection->query('SELECT 1 FROM b_catalog_iblock WHERE IBLOCK_ID = ' . $offersIblockId)->fetch();
+        if ($offerRow) {
+            $connection->queryExecute('UPDATE b_catalog_iblock SET PRODUCT_IBLOCK_ID = ' . $parentIblockId . ', SKU_PROPERTY_ID = ' . $linkPropertyId . ' WHERE IBLOCK_ID = ' . $offersIblockId);
+        } else {
+            $connection->queryExecute('INSERT INTO b_catalog_iblock (IBLOCK_ID, PRODUCT_IBLOCK_ID, SKU_PROPERTY_ID) VALUES (' . $offersIblockId . ', ' . $parentIblockId . ', ' . $linkPropertyId . ')');
         }
     }
 
