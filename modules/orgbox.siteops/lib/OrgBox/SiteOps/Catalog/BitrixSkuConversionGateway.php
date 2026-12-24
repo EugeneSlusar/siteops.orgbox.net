@@ -191,12 +191,8 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
 
     private function ensureCatalogLink(\Bitrix\Main\DB\Connection $connection, int $parentIblockId, int $offersIblockId, int $linkPropertyId): void
     {
-        $parentRow = $connection->query('SELECT 1 FROM b_catalog_iblock WHERE IBLOCK_ID = ' . $parentIblockId)->fetch();
-        if ($parentRow) {
-            $connection->queryExecute('UPDATE b_catalog_iblock SET OFFERS_IBLOCK_ID = ' . $offersIblockId . ' WHERE IBLOCK_ID = ' . $parentIblockId);
-        } else {
-            $connection->queryExecute('INSERT INTO b_catalog_iblock (IBLOCK_ID, OFFERS_IBLOCK_ID) VALUES (' . $parentIblockId . ', ' . $offersIblockId . ')');
-        }
+        // В b_catalog_iblock связь хранится со стороны инфоблока SKU: PRODUCT_IBLOCK_ID + SKU_PROPERTY_ID.
+        // Колонки OFFERS_IBLOCK_ID в этой таблице нет, поэтому обновляем только запись SKU.
         $offerRow = $connection->query('SELECT 1 FROM b_catalog_iblock WHERE IBLOCK_ID = ' . $offersIblockId)->fetch();
         if ($offerRow) {
             $connection->queryExecute('UPDATE b_catalog_iblock SET PRODUCT_IBLOCK_ID = ' . $parentIblockId . ', SKU_PROPERTY_ID = ' . $linkPropertyId . ' WHERE IBLOCK_ID = ' . $offersIblockId);
