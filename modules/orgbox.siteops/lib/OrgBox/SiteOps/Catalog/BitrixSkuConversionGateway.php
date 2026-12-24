@@ -66,7 +66,7 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
             if ($link === null) {
                 throw new RuntimeException('Не найдено свойство CML2_LINK.');
             }
-            $this->ensureCatalogLink($connection, $parentIblockId, $offersIblockId, (int) $link['id']);
+            $this->ensureCatalogLink($parentIblockId, $offersIblockId, (int) $link['id']);
             $parent = $plan['snapshot']['parent']['element'];
             $parentProduct = $plan['snapshot']['parent']['product'];
             $created = [];
@@ -189,15 +189,23 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
         }
     }
 
-    private function ensureCatalogLink(\Bitrix\Main\DB\Connection $connection, int $parentIblockId, int $offersIblockId, int $linkPropertyId): void
+    private function ensureCatalogLink(int $parentIblockId, int $offersIblockId, int $linkPropertyId): void
     {
-        // В b_catalog_iblock связь хранится со стороны инфоблока SKU: PRODUCT_IBLOCK_ID + SKU_PROPERTY_ID.
-        // Колонки OFFERS_IBLOCK_ID в этой таблице нет, поэтому обновляем только запись SKU.
-        $offerRow = $connection->query('SELECT 1 FROM b_catalog_iblock WHERE IBLOCK_ID = ' . $offersIblockId)->fetch();
-        if ($offerRow) {
-            $connection->queryExecute('UPDATE b_catalog_iblock SET PRODUCT_IBLOCK_ID = ' . $parentIblockId . ', SKU_PROPERTY_ID = ' . $linkPropertyId . ' WHERE IBLOCK_ID = ' . $offersIblockId);
+        // Связь инфоблоков товаров и SKU хранится в ORM-таблице CatalogIblockTable со стороны инфоблока SKU.
+        // Прямой SQL к b_catalog_iblock не используем: работаем через стандартный D7 API.
+        $existing = \Bitrix\Catalog\CatalogIblockTable::getById($offersIblockId)->fetch();
+        $fields = [
+            'IBLOCK_ID' => $offersIblockId,
+            'PRODUCT_IBLOCK_ID' => $parentIblockId,
+            'SKU_PROPERTY_ID' => $linkPropertyId,
+        ];
+        if ($existing) {
+            $result = \Bitrix\Catalog\CatalogIblockTable::update($offersIblockId, $fields);
         } else {
-            $connection->queryExecute('INSERT INTO b_catalog_iblock (IBLOCK_ID, PRODUCT_IBLOCK_ID, SKU_PROPERTY_ID) VALUES (' . $offersIblockId . ', ' . $parentIblockId . ', ' . $linkPropertyId . ')');
+            $result = \Bitrix\Catalog\CatalogIblockTable::add($fields);
+        }
+        if (!$result->isSuccess()) {
+            throw new \RuntimeException('Не удалось настроить связь инфоблоков товара и SKU: ' . implode('; ', $result->getErrorMessages()));
         }
     }
 
