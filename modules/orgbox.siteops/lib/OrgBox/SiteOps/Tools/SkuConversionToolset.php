@@ -140,7 +140,9 @@ final class SkuConversionToolset
 
     private function matches(array $file, string $prefix): bool
     {
-        return str_starts_with(strtolower((string) ($file['name'] ?? '')), strtolower($prefix));
+        $name = strtolower((string) ($file['name'] ?? ''));
+        $src = strtolower((string) ($file['src'] ?? ''));
+        return str_starts_with($name, strtolower($prefix)) || str_contains($src, strtolower($prefix));
     }
 
     /** @param list<array<string,mixed>> $properties */
