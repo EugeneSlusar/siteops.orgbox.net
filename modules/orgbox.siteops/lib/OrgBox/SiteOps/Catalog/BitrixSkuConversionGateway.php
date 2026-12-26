@@ -115,7 +115,16 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
             }
             $morePhoto = $this->property($this->properties($parentIblockId), 'MORE_PHOTO');
             if ($morePhoto !== null) {
-                \CIBlockElement::SetPropertyValuesEx($parentId, $parentIblockId, ['MORE_PHOTO' => null]);
+                $parentElement = $this->iblocks->getElement($parentId);
+                $ids = [];
+                foreach (($parentElement['properties']['MORE_PHOTO'] ?? []) as $file) {
+                    if (is_array($file) && isset($file['id'])) {
+                        $ids[] = (int) $file['id'];
+                    }
+                }
+                if ($ids !== []) {
+                    \CIBlockElement::SetPropertyValuesEx($parentId, $parentIblockId, ['MORE_PHOTO' => ['del' => $ids]]);
+                }
             }
             $parentUpdate = ['TYPE' => 3, 'QUANTITY' => 0];
             if (!\CCatalogProduct::Update($parentId, $parentUpdate)) {
