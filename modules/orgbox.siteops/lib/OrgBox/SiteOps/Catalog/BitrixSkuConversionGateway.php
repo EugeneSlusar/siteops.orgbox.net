@@ -83,10 +83,15 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
                     throw new RuntimeException('Не удалось создать SKU: ' . $element->LAST_ERROR);
                 }
                 $created[] = $id;
+                $fileArray = \CFile::GetFileArray((int) $offer['main_photo_id']);
+                $newFileId = \CFile::SaveFile($fileArray, 'iblock');
+                if (!$newFileId) {
+                    throw new RuntimeException('Не удалось сохранить картинку SKU: ' . (string) \CFile::GetLastError());
+                }
                 $update = new \CIBlockElement();
                 if (!$update->Update($id, [
-                    'DETAIL_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
-                    'PREVIEW_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
+                    'DETAIL_PICTURE' => $newFileId,
+                    'PREVIEW_PICTURE' => $newFileId,
                 ])) {
                     throw new RuntimeException('Не удалось сохранить картинки SKU: ' . $update->LAST_ERROR);
                 }
