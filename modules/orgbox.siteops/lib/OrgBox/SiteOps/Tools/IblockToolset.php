@@ -261,7 +261,7 @@ final class IblockToolset
         return ['id' => $element['id'], 'iblock_id' => $iblockId, 'name' => $element['name'], 'count' => count($filled), 'properties' => $filled];
     }
 
-    private const PRODUCT_TYPES = [1 => 'simple', 2 => 'set', 3 => 'with_offers', 4 => 'offer', 5 => 'empty_with_offers', 6 => 'service'];
+    private const PRODUCT_TYPES = [1 => 'simple', 2 => 'set', 3 => 'with_offers', 4 => 'offer', 5 => 'free_offer', 6 => 'empty_with_offers', 7 => 'service'];
 
     /** @return array<string,mixed> */
     private function productGet(array $args): array

@@ -29,7 +29,7 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
         $offerProperties = $this->properties($offersIblockId);
         $link = $this->property($offerProperties, 'CML2_LINK');
         $color = $this->property($offerProperties, 'COLOR_REF');
-        if ($link === null || $link['type'] !== 'E' || $link['multiple']) {
+        if ($link === null || (int) ($link['id'] ?? 0) < 1 || $link['type'] !== 'E' || $link['multiple']) {
             throw new RuntimeException('В инфоблоке SKU свойство CML2_LINK не является одиночным привязанным свойством.');
         }
         if ($color === null || !in_array($color['type'], ['S', 'L'], true) || $color['multiple']) {
@@ -63,7 +63,7 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
             $parentIblockId = (int) $plan['parent_iblock_id'];
             $offersIblockId = (int) $plan['offers_iblock_id'];
             $link = $this->property($this->properties($offersIblockId), 'CML2_LINK');
-            if ($link === null) {
+            if ($link === null || (int) ($link['id'] ?? 0) < 1) {
                 throw new RuntimeException('Не найдено свойство CML2_LINK.');
             }
             $this->ensureCatalogLink($parentIblockId, $offersIblockId, (int) $link['id']);
@@ -215,8 +215,8 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
 
     private function ensureCatalogLink(int $parentIblockId, int $offersIblockId, int $linkPropertyId): void
     {
-        // Связь инфоблоков товаров и SKU хранится в ORM-таблице CatalogIblockTable со стороны инфоблока SKU.
-        // Прямой SQL к b_catalog_iblock не используем: работаем через стандартный D7 API.
+        if ($linkPropertyId < 1) throw new RuntimeException('ID свойства SKU должен быть положительным.');
+        // CCatalog validates the link property and invalidates catalog/SKU caches.
         $existing = \Bitrix\Catalog\CatalogIblockTable::getById($offersIblockId)->fetch();
         $fields = [
             'IBLOCK_ID' => $offersIblockId,
@@ -224,12 +224,12 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
             'SKU_PROPERTY_ID' => $linkPropertyId,
         ];
         if ($existing) {
-            $result = \Bitrix\Catalog\CatalogIblockTable::update($offersIblockId, $fields);
+            $result = \CCatalog::Update($offersIblockId, $fields);
         } else {
-            $result = \Bitrix\Catalog\CatalogIblockTable::add($fields);
+            $result = \CCatalog::Add($fields);
         }
-        if (!$result->isSuccess()) {
-            throw new \RuntimeException('Не удалось настроить связь инфоблоков товара и SKU: ' . implode('; ', $result->getErrorMessages()));
+        if (!$result) {
+            throw new \RuntimeException('Не удалось настроить связь инфоблоков товара и SKU: ' . $this->catalogError());
         }
     }
 

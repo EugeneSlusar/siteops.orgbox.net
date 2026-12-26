@@ -68,6 +68,7 @@ final class BitrixIblockGateway implements IblockGateway
                 }
             }
             $result[] = [
+                'id' => (int) $row['ID'],
                 'code' => $code,
                 'name' => (string) $row['NAME'],
                 'type' => (string) $row['PROPERTY_TYPE'],

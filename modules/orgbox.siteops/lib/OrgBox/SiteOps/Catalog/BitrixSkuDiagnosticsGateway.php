@@ -79,7 +79,7 @@ final class BitrixSkuDiagnosticsGateway implements SkuDiagnosticsGateway
 
     private function element(int $iblockId, int $id): array
     {
-        $row = \CIBlockElement::GetList([], ['IBLOCK_ID' => $iblockId, 'ID' => $id], false, ['nTopCount' => 1], ['ID', 'IBLOCK_ID', 'NAME', 'ACTIVE', 'ACTIVE_FROM', 'ACTIVE_TO'])->Fetch();
+        $row = \CIBlockElement::GetList([], ['IBLOCK_ID' => $iblockId, 'ID' => $id, 'CHECK_PERMISSIONS' => 'N'], false, ['nTopCount' => 1], ['ID', 'IBLOCK_ID', 'NAME', 'ACTIVE', 'ACTIVE_FROM', 'ACTIVE_TO'])->Fetch();
         if (!$row) throw new ToolException('Элемент не найден в указанном инфоблоке: ' . $id . '.');
         return array_intersect_key($row, array_flip(['ID', 'IBLOCK_ID', 'NAME', 'ACTIVE', 'ACTIVE_FROM', 'ACTIVE_TO']));
     }

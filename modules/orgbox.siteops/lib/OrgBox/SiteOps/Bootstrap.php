@@ -29,6 +29,8 @@ use OrgBox\SiteOps\Delivery\BitrixDeliveryGateway;
 use OrgBox\SiteOps\Tools\SkuConversionToolset;
 use OrgBox\SiteOps\Tools\SkuDiagnosticsToolset;
 use OrgBox\SiteOps\Catalog\BitrixSkuDiagnosticsGateway;
+use OrgBox\SiteOps\Catalog\BitrixSkuLinkRepairGateway;
+use OrgBox\SiteOps\Tools\SkuLinkRepairToolset;
 use OrgBox\SiteOps\Catalog\BitrixSkuConversionGateway;
 use OrgBox\SiteOps\Tools\AsproSettingsToolset;
 use OrgBox\SiteOps\Aspro\BitrixAsproSettingsGateway;
@@ -181,6 +183,7 @@ final class Bootstrap
         (new DeliveryToolset(new BitrixDeliveryGateway(), $settings, new BitrixAuditLogger()))->registerAll($registry);
         (new SkuConversionToolset(new BitrixSkuConversionGateway(new BitrixIblockGateway()), $settings, new BitrixAuditLogger()))->registerAll($registry);
         (new SkuDiagnosticsToolset(new BitrixSkuDiagnosticsGateway(), $settings))->registerAll($registry);
+        (new SkuLinkRepairToolset(new BitrixSkuLinkRepairGateway(new BitrixSkuDiagnosticsGateway()), $settings, new BitrixAuditLogger()))->registerAll($registry);
         (new AsproSettingsToolset(new BitrixAsproSettingsGateway((string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), $settings, new BitrixAuditLogger()))->registerAll($registry);
 
         return $registry;
