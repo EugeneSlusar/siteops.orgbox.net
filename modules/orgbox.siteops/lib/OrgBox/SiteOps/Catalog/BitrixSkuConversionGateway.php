@@ -126,7 +126,8 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
                     \CIBlockElement::SetPropertyValuesEx($parentId, $parentIblockId, ['MORE_PHOTO' => ['del' => $ids]]);
                 }
             }
-            $parentUpdate = ['TYPE' => 3, 'QUANTITY' => 0];
+            $totalQuantity = array_sum(array_column($plan['offers'], 'quantity'));
+            $parentUpdate = ['TYPE' => 3, 'QUANTITY' => $totalQuantity];
             if (!\CCatalogProduct::Update($parentId, $parentUpdate)) {
                 throw new RuntimeException('Не удалось изменить тип родительского товара: ' . $this->catalogError());
             }
