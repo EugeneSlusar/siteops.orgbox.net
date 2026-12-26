@@ -76,8 +76,8 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
                     'NAME' => $offer['name'],
                     'ACTIVE' => $parent['active'] ? 'Y' : 'N',
                     'IBLOCK_SECTION_ID' => (int) $parent['section_id'] > 0 ? (int) $parent['section_id'] : false,
-                    'DETAIL_PICTURE' => \CFile::CopyFile((int) $offer['main_photo_id']),
-                    'PREVIEW_PICTURE' => \CFile::CopyFile((int) $offer['main_photo_id']),
+                    'DETAIL_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
+                    'PREVIEW_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
                 ];
                 $element = new \CIBlockElement();
                 $id = (int) $element->Add($fields);
