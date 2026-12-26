@@ -76,8 +76,6 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
                     'NAME' => $offer['name'],
                     'ACTIVE' => $parent['active'] ? 'Y' : 'N',
                     'IBLOCK_SECTION_ID' => (int) $parent['section_id'] > 0 ? (int) $parent['section_id'] : false,
-                    'DETAIL_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
-                    'PREVIEW_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
                 ];
                 $element = new \CIBlockElement();
                 $id = (int) $element->Add($fields);
@@ -85,6 +83,13 @@ final class BitrixSkuConversionGateway implements SkuConversionGateway
                     throw new RuntimeException('Не удалось создать SKU: ' . $element->LAST_ERROR);
                 }
                 $created[] = $id;
+                $update = new \CIBlockElement();
+                if (!$update->Update($id, [
+                    'DETAIL_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
+                    'PREVIEW_PICTURE' => \CFile::GetFileArray((int) $offer['main_photo_id']),
+                ])) {
+                    throw new RuntimeException('Не удалось сохранить картинки SKU: ' . $update->LAST_ERROR);
+                }
                 $properties = ['CML2_LINK' => $parentId, 'COLOR_REF' => $offer['color']];
                 if ($offer['more_photo_ids'] !== []) {
                     $properties['MORE_PHOTO'] = $offer['more_photo_ids'];
