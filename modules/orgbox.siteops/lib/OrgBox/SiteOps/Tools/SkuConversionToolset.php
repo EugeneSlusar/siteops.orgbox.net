@@ -134,6 +134,7 @@ final class SkuConversionToolset
         usort($files, static fn (array $a, array $b): int => strcasecmp((string) $a['name'], (string) $b['name']));
         $main = null;
         foreach ($files as $file) if (preg_match('/_01(?:\.[^.]+)?$/i', (string) pathinfo((string) $file['name'], PATHINFO_FILENAME))) { $main = $file; break; }
+        if ($main === null && $files !== []) { $main = $files[0]; }
         return ['main' => $main, 'all' => $files];
     }
 
